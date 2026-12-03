@@ -6,6 +6,19 @@ import { money } from "../data/products";
 import { C } from "../config/company";
 
 const PHONE = /^\+?[\d\s()-]{10,18}$/;
+
+// Полифилл для crypto.randomUUID (для старых браузеров)
+function generateUUID() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export default function Checkout() {
   const { items, total, clear } = useCart();
   const [f, setF] = useState({
@@ -67,7 +80,7 @@ export default function Checkout() {
     setBusy(true);
     try {
       const result = await submitOrderForm({
-        id: crypto.randomUUID(),
+        id: generateUUID(),
         name: f.name.trim(),
         phone: f.phone.trim(),
         email: f.email.trim() || null,
